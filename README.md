@@ -21,7 +21,7 @@
 
 ## How to use
 
-1. Download `Brankas-Catatan-1.2.html` from this repository or from the website.
+1. Download `Brankas-Catatan-1.3.html` from this repository or from the website.
 2. Open it in a browser (Chrome, Edge, Firefox, Safari, or a phone browser).
 3. Create a new vault, choose a strong password, and optionally create a key file.
 4. Save the vault file. Keep the vault file, the key file, and the app file in places you control (for example, keep the key file separate from the vault).
@@ -78,7 +78,7 @@ The names "Brankas Catatan" and "Kriya Karsa" and their logos are not covered by
 
 **Fitur:** catatan dengan gambar dan tabel, kata sandi plus file kunci (opsional), petunjuk kata sandi, dua bahasa, sepenuhnya offline.
 
-**Cara pakai:** unduh `Brankas-Catatan-1.2.html`, buka di browser, buat brankas baru, pilih kata sandi yang kuat, lalu simpan file brankasnya. Kalau kata sandi lupa atau file kunci hilang, catatan **tidak bisa dipulihkan**.
+**Cara pakai:** unduh `Brankas-Catatan-1.3.html`, buka di browser, buat brankas baru, pilih kata sandi yang kuat, lalu simpan file brankasnya. Kalau kata sandi lupa atau file kunci hilang, catatan **tidak bisa dipulihkan**.
 
 **Keamanan:** PBKDF2-SHA256 (1.000.000 kali), HKDF, dan AES-256-GCM dari Web Crypto bawaan browser. Halaman dilarang menghubungi internet. Aplikasi ini sudah diuji oleh pembuatnya, tetapi belum diaudit oleh pihak independen. Laporan celah keamanan: lihat [SECURITY.md](SECURITY.md).
 

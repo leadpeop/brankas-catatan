@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<!-- Halaman ini dilarang menghubungi internet sama sekali (connect-src 'none'). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2eD4eg3yydi+/hcIXcWZMs/TwFEzozxoaXAx99UmSIU='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brankas Catatan · Kriya Karsa</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1f2328;--muted:#6b6f76;--line:#e3ddd0;--accent:#1f5f4a;--accent-ink:#fff;--danger:#a8322d;--ok:#1f7a4d;--warn:#9a6a00}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);padding:.6rem 1rem;border-radius:10px}
+button:hover{border-color:#c9c1b0}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.primary:hover{filter:brightness(1.08)}
+button.danger{color:var(--danger)}
+button.link{border:none;background:none;color:var(--muted);padding:.3rem 0}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;padding:.6rem .75rem;background:#fff;width:100%}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+label{display:block;font-weight:600;margin-bottom:.4rem}
+.wrap{max-width:580px;margin:6vh auto;padding:0 1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.75rem}
+h1{font-size:1.5rem;margin:0 0 .4rem}
+h2{font-size:1.2rem;margin:0 0 1.2rem}
+.sub{color:var(--muted);margin:0 0 1.5rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.step{border-top:1px solid var(--line);padding:1rem 0}
+.step:first-of-type{border-top:none;padding-top:0}
+.hint{color:var(--muted);font-size:.9rem;margin:.4rem 0 0}
+.file-name{color:var(--ok);font-size:.92rem}
+.msg{min-height:1.5em;margin:.75rem 0 0;font-size:.95rem}
+.msg.err{color:var(--danger)}.msg.ok{color:var(--ok)}.msg.info{color:var(--warn)}
+.warnbox{background:#fff6e0;border:1px solid #f0dca8;border-radius:10px;padding:.75rem 1rem;font-size:.92rem;margin-top:.6rem}
+.hintbox{background:#eef5f1;border:1px solid #cfe3d8;border-radius:10px;padding:.6rem .9rem;margin:0 0 .6rem;font-size:.95rem;overflow-wrap:anywhere}
+.foot-note{color:var(--muted);font-size:.85rem;margin-top:1.25rem}
+.vault{display:flex;flex-direction:column;height:100vh}
+.topbar{display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem;border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+.topbar .title{font-weight:600;margin-right:auto}
+.status{font-size:.9rem;color:var(--muted);flex:1 1 200px;text-align:right}
+.status.dirty,.status.info{color:var(--warn)}.status.saved{color:var(--ok)}.status.err{color:var(--danger)}
+.vbody{flex:1;display:flex;min-height:0}
+.side{width:260px;border-right:1px solid var(--line);display:flex;flex-direction:column;background:#faf7f0}
+.side ul{list-style:none;margin:0;padding:.4rem;overflow:auto;flex:1}
+.side li button{width:100%;text-align:left;border:none;background:none;border-radius:8px;padding:.55rem .7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side li button.active{background:#ebe4d4}
+.side .add{margin:.6rem}
+.editor{flex:1;display:flex;flex-direction:column;padding:1rem;gap:.6rem;min-width:0}
+.editor input{font-size:1.15rem;font-weight:600}
+.toolbar{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
+.toolbar button{padding:.35rem .6rem;font-size:.9rem;border-radius:8px}
+.toolbar .sep{width:1px;height:1.4rem;background:var(--line);margin:0 .2rem}
+#table-tools{display:inline-flex;gap:.3rem;flex-wrap:wrap;padding-left:.4rem;border-left:1px solid var(--line)}
+.rich{flex:1;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:.75rem 1rem;background:#fff;line-height:1.6;outline:none;min-height:8rem}
+.rich:focus{outline:2px solid var(--accent);outline-offset:1px}
+.rich:empty::before{content:attr(data-placeholder);color:var(--muted)}
+.rich img{max-width:100%;height:auto;border-radius:6px;display:block;margin:.5rem 0;cursor:pointer}
+.rich img:hover{outline:2px solid #d8cfbc}
+.rich table{border-collapse:collapse;margin:.5rem 0;min-width:50%}
+.rich td,.rich th{border:1px solid #cfc7b6;padding:.35rem .6rem;min-width:4rem;vertical-align:top}
+.rich th{background:#f3eee3;font-weight:600;text-align:left}
+.rich h2{font-size:1.2rem;margin:.8rem 0 .4rem}
+.rich p{margin:0 0 .5rem}
+.rich ul,.rich ol{margin:.3rem 0 .6rem;padding-left:1.5rem}
+.busy{color:var(--warn);font-size:.85rem}
+.efoot{font-size:.85rem;color:var(--muted);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
+dialog{border:1px solid var(--line);border-radius:16px;padding:1.5rem;max-width:420px;width:calc(100% - 2rem);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog label{margin:.8rem 0 .3rem}
+@media (max-width:700px){.vbody{flex-direction:column}.side{width:auto;max-height:35vh;border-right:none;border-bottom:1px solid var(--line)}}
+.langbar{text-align:right;margin:-4vh 0 .4rem}
+.langbar button{font-size:.9rem}
+a{color:var(--accent)}
+.about p{margin:0 0 .8rem}
+.about h3{font-size:1rem;margin:1.2rem 0 .5rem}
+.support{display:flex;flex-direction:column;gap:.5rem;margin:0 0 .8rem}
+.support a{display:block;border:1px solid var(--line);border-radius:10px;padding:.6rem .9rem;background:#fff;text-decoration:none;color:var(--ink)}
+.support a:hover{border-color:#c9c1b0}
+.support b{color:var(--accent)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="screens">
+  <div class="langbar"><button type="button" id="lang-btn" class="link">English</button></div>
+
+  <!-- Layar awal -->
+  <section id="screen-start" class="card">
+    <h1>Brankas Catatan</h1>
+    <p class="sub">Berjalan tanpa internet. Untuk membuka perlu dua kunci: <b>kata sandi</b> dan <b>file kunci</b> di HP atau flashdisk.</p>
+    <p id="start-msg" class="msg info" hidden></p>
+    <div class="row">
+      <button id="go-open" class="primary">Buka brankas</button>
+      <button id="go-create">Buat brankas baru</button>
+    </div>
+    <p class="foot-note">Halaman ini tidak pernah terhubung ke internet. Kalau kata sandi atau file kunci hilang, isi brankas tidak bisa dibuka oleh siapa pun, termasuk oleh pembuatnya.</p>
+    <p class="foot-note">Brankas Catatan versi 1.3, gratis dari Kriya Karsa. Panduan: kriyakarsa.rajabanner.com/brankas-catatan/panduan</p>
+    <p class="foot-note"><button type="button" id="go-about" class="link">Tentang &amp; dukung pembuatnya</button></p>
+  </section>
+
+  <!-- Layar buka -->
+  <section id="screen-open" class="card" hidden>
+    <h2>Buka brankas</h2>
+    <form id="open-form" autocomplete="off">
+      <div class="step">
+        <label>1. File brankas</label>
+        <div class="row"><button type="button" id="pick-vault">Pilih file brankas…</button><span id="vault-name" class="file-name"></span></div>
+        <p class="hint">Biasanya bernama <i>catatan-rahasia.brankas</i>, di Google Drive.</p>
+      </div>
+      <div class="step">
+        <label>2. File kunci</label>
+        <div class="row"><button type="button" id="pick-key">Pilih file kunci…</button><span id="key-name" class="file-name"></span></div>
+        <p class="hint">Biasanya bernama <i>kunci-brankas.key</i>, di HP atau flashdisk.</p>
+      </div>
+      <div class="step">
+        <label for="open-pass">3. Kata sandi</label>
+        <p id="vault-hint" class="hintbox" hidden></p>
+        <input type="password" id="open-pass" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="row">
+        <button type="submit" id="do-open" class="primary">Buka</button>
+        <button type="button" class="link back">← Kembali</button>
+      </div>
+      <p id="open-msg" class="msg"></p>
+    </form>
+  </section>
+
+  <!-- Layar buat baru -->
+  <section id="screen-create" class="card" hidden>
+    <h2>Buat brankas baru</h2>
+    <div class="step">
+      <label for="new-pass">1. Buat kata sandi</label>
+      <input type="password" id="new-pass" autocomplete="new-password" spellcheck="false" placeholder="Minimal 12 karakter, sebaiknya 4–5 kata acak">
+      <input type="password" id="new-pass2" autocomplete="new-password" spellcheck="false" placeholder="Ketik ulang kata sandi" style="margin-top:.5rem">
+      <p class="hint">Saran: gabungan 4–5 kata acak yang tidak saling berhubungan. Jangan pakai kata sandi yang sudah dipakai di tempat lain.</p>
+      <label for="new-hint" style="margin-top:1rem">Petunjuk kata sandi (boleh dikosongkan)</label>
+      <input id="new-hint" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Sesuatu yang hanya Anda yang paham">
+      <div class="warnbox">Petunjuk <b>tidak ikut dikunci</b>, jadi bisa dibaca siapa pun yang mendapat file brankas. Jangan tulis kata sandinya atau sesuatu yang mudah ditebak orang lain.</div>
+    </div>
+    <div class="step">
+      <label>2. Simpan file kunci</label>
+      <div class="row"><button type="button" id="make-key">Buat &amp; simpan file kunci</button></div>
+      <p id="key-saved" class="file-name"></p>
+      <div class="warnbox">Simpan file kunci di <b>HP atau flashdisk</b>, <b>jangan</b> di tempat yang sama dengan file brankas (misalnya Google Drive). Sebaiknya simpan juga satu salinan cadangan di tempat lain.</div>
+    </div>
+    <div class="step">
+      <label>3. Simpan brankas ke Google Drive</label>
+      <div class="row"><button type="button" id="make-vault" class="primary" disabled>Buat &amp; simpan brankas</button></div>
+      <p class="hint">Pilih folder di Google Drive. File brankas sudah terkunci, jadi aman disimpan di sana.</p>
+    </div>
+    <div class="row"><button type="button" class="link back">← Kembali</button></div>
+    <p id="create-msg" class="msg"></p>
+  </section>
+</div>
+
+<!-- Layar brankas terbuka -->
+<div id="screen-vault" class="vault" hidden>
+  <div class="topbar">
+    <span class="title">🔓 <span id="vault-file"></span></span>
+    <span id="status" class="status"></span>
+    <button id="btn-save">Simpan</button>
+    <button id="btn-pass">Kata sandi &amp; petunjuk</button>
+    <button id="btn-lock" class="primary">Kunci</button>
+  </div>
+  <div class="vbody">
+    <aside class="side">
+      <ul id="note-list"></ul>
+      <button id="btn-add" class="add">+ Catatan baru</button>
+    </aside>
+    <section class="editor">
+      <input id="note-title" placeholder="Judul catatan" autocomplete="off" spellcheck="false">
+      <div class="toolbar" id="toolbar">
+        <button type="button" data-cmd="bold" title="Tebal"><b>B</b></button>
+        <button type="button" data-cmd="italic" title="Miring"><i>I</i></button>
+        <button type="button" data-cmd="underline" title="Garis bawah"><u>U</u></button>
+        <button type="button" data-block="h2" title="Jadikan judul bagian">Judul</button>
+        <button type="button" data-block="p" title="Jadikan teks biasa">Teks biasa</button>
+        <button type="button" data-cmd="insertUnorderedList" title="Daftar bertitik">• Daftar</button>
+        <button type="button" data-cmd="insertOrderedList" title="Daftar bernomor">1. Daftar</button>
+        <span class="sep"></span>
+        <button type="button" id="tb-image" title="Sisipkan gambar">🖼 Gambar</button>
+        <button type="button" id="tb-table" title="Sisipkan tabel 3×3">▦ Tabel</button>
+        <span id="table-tools" hidden>
+          <button type="button" data-t="row-add">+ Baris</button>
+          <button type="button" data-t="col-add">+ Kolom</button>
+          <button type="button" data-t="row-del">− Baris</button>
+          <button type="button" data-t="col-del">− Kolom</button>
+          <button type="button" data-t="table-del" class="danger">Hapus tabel</button>
+        </span>
+        <span id="img-busy" class="busy" hidden>Memproses gambar…</span>
+      </div>
+      <div id="note-body" class="rich" contenteditable="true" spellcheck="false" data-placeholder="Tulis catatan di sini… Gambar bisa juga ditempel (Ctrl+V) atau diseret ke sini."></div>
+      <div class="efoot">
+        <span>Terkunci otomatis setelah 5 menit tidak dipakai.</span>
+        <button id="btn-del" class="link danger">Hapus catatan ini</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<dialog id="dlg-pass">
+  <form id="pass-form" autocomplete="off">
+    <h2>Kata sandi &amp; petunjuk</h2>
+    <label for="cp-old">Kata sandi sekarang</label>
+    <input type="password" id="cp-old" autocomplete="off" spellcheck="false">
+    <label for="cp-new">Kata sandi baru <span style="font-weight:400;color:var(--muted)">(kosongkan kalau tidak ingin ganti)</span></label>
+    <input type="password" id="cp-new" autocomplete="new-password" spellcheck="false" placeholder="Minimal 12 karakter, sebaiknya 4–5 kata acak">
+    <label for="cp-new2">Ketik ulang kata sandi baru</label>
+    <input type="password" id="cp-new2" autocomplete="new-password" spellcheck="false">
+    <label for="cp-hint">Petunjuk kata sandi</label>
+    <input id="cp-hint" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Boleh dikosongkan">
+    <p class="hint">Petunjuk tidak ikut dikunci, jadi jangan tulis kata sandinya. File kunci tetap sama.</p>
+    <p id="cp-msg" class="msg"></p>
+    <div class="row"><button type="submit" class="primary">Simpan</button><button type="button" id="cp-cancel">Batal</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-about" class="about">
+  <h2>Tentang Brankas Catatan</h2>
+  <p>Versi 1.3. Gratis dan open-source (lisensi GPL-3.0), dibuat oleh Wiliam Karyawira di Kriya Karsa.</p>
+  <p>Kontak: <a href="mailto:kriyakarsa.development@gmail.com">kriyakarsa.development@gmail.com</a></p>
+  <p><a href="https://github.com/leadpeop/brankas-catatan" target="_blank" rel="noopener noreferrer">Kode sumber di GitHub</a> · <a id="about-guide" href="https://kriyakarsa.rajabanner.com/brankas-catatan/panduan" data-en-href="https://kriyakarsa.rajabanner.com/en/brankas-catatan" target="_blank" rel="noopener noreferrer">Panduan</a></p>
+  <h3>Dukung pembuatnya</h3>
+  <p class="hint">Sepenuhnya sukarela. Semua fitur tetap gratis, tanpa imbalan apa pun di aplikasi.</p>
+  <div class="support">
+    <a href="https://kriyakarsa.rajabanner.com/dukung" target="_blank" rel="noopener noreferrer"><b>QRIS</b> <span>dari Indonesia, berapa pun jumlahnya</span></a>
+    <a href="https://buy.polar.sh/polar_cl_C1E1m9ZoGTXHI7tZOkJXz80o7hJXzrJ83o2Aj0CzJV7" target="_blank" rel="noopener noreferrer"><b>Kartu (Polar)</b> <span>dari luar negeri, dalam dolar AS</span></a>
+  </div>
+  <p class="hint">Tautan dibuka di browser dan memerlukan internet. Brankas Catatan sendiri tetap tidak terhubung ke internet.</p>
+  <div class="row"><button type="button" id="about-close" class="primary">Tutup</button></div>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+
+// ===== CRYPTO-START (enkripsi standar bawaan browser: PBKDF2 + HKDF + AES-256-GCM) =====
+const FORMAT = 'brankas-catatan', VERSION = 1, ITER = 1000000, ITER_MIN = 100000, ITER_MAX = 2000000, HINT_MAX = 200;
+const enc = new TextEncoder(), dec = new TextDecoder();
+const AAD = enc.encode('brankas-catatan/v1');
+class UserError extends Error {}
+
+function b64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function unb64(s) { if (typeof s !== 'string') throw new UserError('File brankas rusak.'); try { return Uint8Array.from(atob(s), c => c.charCodeAt(0)); } catch (e) { throw new UserError('File brankas rusak.'); } }
+function rand(n) { return crypto.getRandomValues(new Uint8Array(n)); }
+
+async function hashKeyfile(bytes) { return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)); }
+
+// Kunci akhir = gabungan kata sandi (diperlambat 1.000.000x) + sidik file kunci.
+async function deriveKey(password, kfHash, salt, iter) {
+  const pwKey = await crypto.subtle.importKey('raw', enc.encode(password.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
+  const pwBits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, pwKey, 256));
+  const ikm = new Uint8Array(64); ikm.set(pwBits, 0); ikm.set(kfHash, 32);
+  const hk = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveKey']);
+  ikm.fill(0); pwBits.fill(0);
+  return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt, info: AAD }, hk, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+
+// Petunjuk kata sandi disimpan tanpa enkripsi (harus terbaca sebelum dibuka),
+// tapi diikat ke isi terenkripsi supaya tidak bisa diubah diam-diam.
+function aadFor(hint) { return hint ? enc.encode('brankas-catatan/v1|petunjuk:' + hint) : AAD; }
+async function encryptVault(state, key, salt, iter, hint) {
+  hint = hint || '';
+  const iv = rand(12);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aadFor(hint) }, key, enc.encode(JSON.stringify(state))));
+  const meta = { format: FORMAT, v: VERSION, kdf: { name: 'PBKDF2-SHA256+HKDF', iter, salt: b64(salt) }, iv: b64(iv), ct: b64(ct) };
+  if (hint) meta.hint = hint;
+  return enc.encode(JSON.stringify(meta));
+}
+
+function parseVault(fileBytes) {
+  let meta;
+  try { meta = JSON.parse(dec.decode(fileBytes)); } catch (e) { throw new UserError('File ini bukan file brankas.'); }
+  if (!meta || meta.format !== FORMAT || meta.v !== VERSION || !meta.kdf) throw new UserError('File ini bukan file brankas.');
+  const iter = meta.kdf.iter;
+  if (!Number.isInteger(iter) || iter < ITER_MIN || iter > ITER_MAX) throw new UserError('File brankas rusak.');
+  if (meta.hint !== undefined && (typeof meta.hint !== 'string' || meta.hint.length > HINT_MAX)) throw new UserError('File brankas rusak.');
+  const salt = unb64(meta.kdf.salt), iv = unb64(meta.iv), ct = unb64(meta.ct);
+  if (salt.length !== 16 || iv.length !== 12 || ct.length < 16) throw new UserError('File brankas rusak.');
+  return { salt, iter, iv, ct, hint: meta.hint || '' };
+}
+
+async function decryptVault(fileBytes, password, kfHash) {
+  const m = parseVault(fileBytes);
+  const key = await deriveKey(password, kfHash, m.salt, m.iter);
+  let pt;
+  try { pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: m.iv, additionalData: aadFor(m.hint) }, key, m.ct); }
+  catch (e) { throw new UserError('Kata sandi atau file kunci salah. Pastikan file kunci adalah pasangan brankas ini.'); }
+  return { state: JSON.parse(dec.decode(pt)), key, salt: m.salt, iter: m.iter, hint: m.hint };
+}
+// ===== CRYPTO-END =====
+
+// Cek kekuatan kata sandi: panjang saja tidak cukup, pola mudah ditebak ditolak.
+const COMMON = ['secret','monkey','dragon','football','sunshine','princess','hello','master','love','password','passw0rd','sandi','katasandi','rahasia','qwerty','asdf','zxcv','admin','login','letmein','welcome','iloveyou','sayang','cinta','indonesia','jakarta','bismillah','allah','merdeka','brankas','catatan','abc','123','1234','12345','123456','654321','111','000','666','999'];
+function passwordProblem(p) {
+  if (p.length < 12) return 'Kata sandi minimal 12 karakter.';
+  let core = p.toLowerCase().normalize('NFC');
+  for (const w of COMMON) core = core.split(w).join('');
+  core = core.replace(/(.)\1+/g, '$1');                       // aaaa -> a
+  let seq = 0;                                                 // buang deret abcd / 1234
+  for (let i = 2; i < core.length; i++) { const a = core.charCodeAt(i - 2), b = core.charCodeAt(i - 1), c = core.charCodeAt(i); if (b - a === c - b && Math.abs(c - b) === 1) seq++; }
+  const uniq = new Set(core.replace(/[^\p{L}\p{N}]/gu, '')).size;
+  if (uniq < 7 || core.length - seq < 9) return 'Kata sandi terlalu mudah ditebak. Pakai gabungan 4–5 kata acak yang tidak saling berhubungan.';
+  return '';
+}
+
+if (typeof document === 'undefined') { globalThis.__brankas = { hashKeyfile, deriveKey, encryptVault, decryptVault, parseVault, rand, ITER, passwordProblem }; return; }
+
+
+// ---------- Bahasa / Language (id + en) ----------
+const EN = {
+"Brankas Catatan": "Brankas Catatan · Notes Vault",
+"Berjalan tanpa internet. Untuk membuka perlu dua kunci:": "Works without internet. Opening it takes two keys:",
+"kata sandi": "a password",
+"dan": "and",
+"file kunci": "a key file",
+"di HP atau flashdisk.": "on your phone or flash drive.",
+"Buka brankas": "Open vault",
+"Buat brankas baru": "Create new vault",
+"Halaman ini tidak pernah terhubung ke internet. Kalau kata sandi atau file kunci hilang, isi brankas tidak bisa dibuka oleh siapa pun, termasuk oleh pembuatnya.": "This page never connects to the internet. If the password or the key file is lost, nobody can open the vault, not even its maker.",
+"Brankas Catatan versi 1.3, gratis dari Kriya Karsa. Panduan: kriyakarsa.rajabanner.com/brankas-catatan/panduan": "Brankas Catatan (Notes Vault) version 1.3, free from Kriya Karsa. Guide: kriyakarsa.rajabanner.com/en/brankas-catatan",
+"Tentang & dukung pembuatnya": "About & support the maker",
+"Tentang Brankas Catatan": "About Brankas Catatan",
+"Versi 1.3. Gratis dan open-source (lisensi GPL-3.0), dibuat oleh Wiliam Karyawira di Kriya Karsa.": "Version 1.3. Free and open source (GPL-3.0 license), made by Wiliam Karyawira at Kriya Karsa.",
+"Kontak:": "Contact:",
+"Kode sumber di GitHub": "Source code on GitHub",
+"Panduan": "Guide",
+"Dukung pembuatnya": "Support the maker",
+"Sepenuhnya sukarela. Semua fitur tetap gratis, tanpa imbalan apa pun di aplikasi.": "Entirely voluntary. Every feature stays free, and supporting unlocks nothing in the app.",
+"dari Indonesia, berapa pun jumlahnya": "from Indonesia, any amount",
+"Kartu (Polar)": "Card (Polar)",
+"dari luar negeri, dalam dolar AS": "from abroad, any amount in US dollars",
+"Tautan dibuka di browser dan memerlukan internet. Brankas Catatan sendiri tetap tidak terhubung ke internet.": "Links open in your browser and need internet. Brankas Catatan itself still never connects to the internet.",
+"Tutup": "Close",
+"1. File brankas": "1. Vault file",
+"Pilih file brankas…": "Choose vault file…",
+"Biasanya bernama": "Usually named",
+"catatan-rahasia.brankas": "secret-notes.brankas",
+", di Google Drive.": ", in Google Drive.",
+"2. File kunci": "2. Key file",
+"Pilih file kunci…": "Choose key file…",
+"kunci-brankas.key": "vault-key.key",
+", di HP atau flashdisk.": ", on your phone or flash drive.",
+"3. Kata sandi": "3. Password",
+"Buka": "Open",
+"← Kembali": "← Back",
+"1. Buat kata sandi": "1. Create a password",
+"Minimal 12 karakter, sebaiknya 4–5 kata acak": "At least 12 characters, ideally 4–5 random words",
+"Ketik ulang kata sandi": "Type the password again",
+"Saran: gabungan 4–5 kata acak yang tidak saling berhubungan. Jangan pakai kata sandi yang sudah dipakai di tempat lain.": "Tip: combine 4–5 random, unrelated words. Don't reuse a password you use anywhere else.",
+"Petunjuk kata sandi (boleh dikosongkan)": "Password hint (optional)",
+"Sesuatu yang hanya Anda yang paham": "Something only you would understand",
+"Petunjuk": "The hint is",
+"tidak ikut dikunci": "not locked",
+", jadi bisa dibaca siapa pun yang mendapat file brankas. Jangan tulis kata sandinya atau sesuatu yang mudah ditebak orang lain.": ", so anyone who gets the vault file can read it. Don't write the password or anything others could easily guess.",
+"2. Simpan file kunci": "2. Save the key file",
+"Buat & simpan file kunci": "Create & save key file",
+"Simpan file kunci di": "Keep the key file on a",
+"HP atau flashdisk": "phone or flash drive",
+"jangan": "not",
+"di tempat yang sama dengan file brankas (misalnya Google Drive). Sebaiknya simpan juga satu salinan cadangan di tempat lain.": "in the same place as the vault file (for example Google Drive). It is best to keep one backup copy somewhere else too.",
+"3. Simpan brankas ke Google Drive": "3. Save the vault to Google Drive",
+"Buat & simpan brankas": "Create & save vault",
+"Pilih folder di Google Drive. File brankas sudah terkunci, jadi aman disimpan di sana.": "Choose a folder in Google Drive. The vault file is already locked, so it is safe to keep there.",
+"Simpan": "Save",
+"Kata sandi & petunjuk": "Password & hint",
+"Kunci": "Lock",
+"+ Catatan baru": "+ New note",
+"Judul catatan": "Note title",
+"Tebal": "Bold",
+"Miring": "Italic",
+"Garis bawah": "Underline",
+"Jadikan judul bagian": "Make section heading",
+"Judul": "Heading",
+"Jadikan teks biasa": "Make normal text",
+"Teks biasa": "Normal text",
+"Daftar bertitik": "Bulleted list",
+"• Daftar": "• List",
+"Daftar bernomor": "Numbered list",
+"1. Daftar": "1. List",
+"Sisipkan gambar": "Insert image",
+"🖼 Gambar": "🖼 Image",
+"Sisipkan tabel 3×3": "Insert 3×3 table",
+"▦ Tabel": "▦ Table",
+"+ Baris": "+ Row",
+"+ Kolom": "+ Column",
+"− Baris": "− Row",
+"− Kolom": "− Column",
+"Hapus tabel": "Delete table",
+"Memproses gambar…": "Processing image…",
+"Tulis catatan di sini… Gambar bisa juga ditempel (Ctrl+V) atau diseret ke sini.": "Write your note here… You can also paste (Ctrl+V) or drag images here.",
+"Terkunci otomatis setelah 5 menit tidak dipakai.": "Locks automatically after 5 minutes of inactivity.",
+"Hapus catatan ini": "Delete this note",
+"Kata sandi sekarang": "Current password",
+"Kata sandi baru": "New password",
+"(kosongkan kalau tidak ingin ganti)": "(leave empty to keep it)",
+"Ketik ulang kata sandi baru": "Type the new password again",
+"Petunjuk kata sandi": "Password hint",
+"Boleh dikosongkan": "Optional",
+"Petunjuk tidak ikut dikunci, jadi jangan tulis kata sandinya. File kunci tetap sama.": "The hint is not locked, so don't write the password in it. The key file stays the same.",
+"Batal": "Cancel",
+"File brankas": "Vault file",
+"File kunci": "Key file",
+"File brankas rusak.": "The vault file is damaged.",
+"File ini bukan file brankas.": "This is not a vault file.",
+"Kata sandi atau file kunci salah. Pastikan file kunci adalah pasangan brankas ini.": "Wrong password or key file. Make sure the key file belongs to this vault.",
+"Kata sandi minimal 12 karakter.": "The password must be at least 12 characters.",
+"Kata sandi terlalu mudah ditebak. Pakai gabungan 4–5 kata acak yang tidak saling berhubungan.": "This password is too easy to guess. Use 4–5 random, unrelated words.",
+"💡 Petunjuk:": "💡 Hint:",
+"Petunjuk bisa dibaca siapa pun yang memegang file ini. Abaikan petunjuk yang meminta Anda mengirim kata sandi atau file kunci ke siapa pun.": "Anyone holding this file can read the hint. Ignore any hint that asks you to send your password or key file to anyone.",
+"Pilih file yang namanya berakhiran .brankas.": "Choose a file whose name ends in .brankas.",
+"File tidak bisa dibaca.": "The file could not be read.",
+"Pilih file brankas dulu.": "Choose the vault file first.",
+"Pilih file kunci dulu.": "Choose the key file first.",
+"Ketik kata sandi.": "Type the password.",
+"Membuka…": "Opening…",
+"Gagal membuka:": "Could not open:",
+"✓ Tersimpan:": "✓ Saved:",
+"(di folder Download, pindahkan ke HP atau flashdisk)": "(in your Downloads folder, move it to your phone or flash drive)",
+"Simpan salinan cadangan": "Save a backup copy",
+"Kedua kata sandi tidak sama.": "The two passwords don't match.",
+"Petunjuk tidak boleh berisi kata sandinya. Ganti petunjuknya.": "The hint must not contain the password. Change the hint.",
+"Simpan file kunci dulu (langkah 2).": "Save the key file first (step 2).",
+"Membuat brankas…": "Creating vault…",
+"Catatan pertama": "First note",
+"Brankas tersimpan di folder Download. Pindahkan ke Google Drive.": "The vault was saved to your Downloads folder. Move it to Google Drive.",
+"Gagal membuat brankas:": "Could not create the vault:",
+"Format gambar \"{0}\" belum didukung. Pakai JPG atau PNG.": "The image format of \"{0}\" is not supported yet. Use JPG or PNG.",
+"(tanpa judul)": "(untitled)",
+"✓ Tersimpan": "✓ Saved",
+"Menyimpan…": "Saving…",
+"Belum disimpan, klik Simpan": "Not saved yet, click Save",
+"Klik \"Simpan\" sekali untuk mengizinkan penyimpanan otomatis": "Click \"Save\" once to allow automatic saving",
+"Tersimpan ke folder Download. Pindahkan ke Google Drive, gantikan file lama.": "Saved to your Downloads folder. Move it to Google Drive to replace the old file.",
+"Gagal menyimpan:": "Could not save:",
+"Gambar \"{0}\" gagal dibaca.": "Could not read the image \"{0}\".",
+"Hapus seluruh tabel ini?": "Delete this whole table?",
+"Hapus catatan \"{0}\"?": "Delete the note \"{0}\"?",
+"Ketik kata sandi sekarang dulu.": "Type your current password first.",
+"Kedua kata sandi baru tidak sama.": "The two new passwords don't match.",
+"Memeriksa…": "Checking…",
+"Kata sandi sekarang salah.": "The current password is wrong.",
+"Belum tersimpan, jadi kata sandi dan petunjuk tidak diganti. Coba lagi.": "Not saved, so the password and hint were not changed. Try again.",
+"✓ Kata sandi diganti dan brankas tersimpan.": "✓ Password changed and vault saved.",
+"✓ Petunjuk disimpan.": "✓ Hint saved.",
+"Gagal:": "Failed:",
+"catatan-rahasia-BELUM-TERSIMPAN.brankas": "secret-notes-UNSAVED.brankas",
+"Ada perubahan yang belum tersimpan; salinannya (tetap terkunci) ada di folder Download dengan nama \"{0}\".": "Some changes were not saved; a copy (still locked) is in your Downloads folder, named \"{0}\".",
+"Perubahan terakhir gagal disimpan.": "The latest changes could not be saved.",
+"Brankas dikunci otomatis karena 5 menit tidak dipakai.": "The vault was locked automatically after 5 minutes of inactivity.",
+"Brankas sudah dikunci.": "The vault is locked."
+};
+const ID = {}; for (const k in EN) ID[EN[k]] = k;
+let LANG = /^id\b/i.test(navigator.language || '') ? 'id' : 'en';
+function L(text, ...a) { let t = (LANG === 'en' && EN[text]) || text; a.forEach((v, i) => { t = t.split('{' + i + '}').join(v); }); return t; }
+function tr(t) { const k = t.trim(); if (!k) return t; const v = LANG === 'en' ? EN[k] : ID[k]; return v ? t.replace(k, v) : t; }
+const NO_TR = ['note-body', 'note-list', 'vault-file', 'vault-name', 'key-name', 'vault-hint', 'key-saved', 'lang-btn'];
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.title = LANG === 'en' ? 'Brankas Catatan · Notes Vault · Kriya Karsa' : 'Brankas Catatan · Kriya Karsa';
+  const skip = NO_TR.map(id => document.getElementById(id));
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+    acceptNode: n => (n.nodeType === 1 && (skip.includes(n) || n.tagName === 'SCRIPT')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    if (n.nodeType === 3) { const v = tr(n.data); if (v !== n.data) n.data = v; continue; }
+    for (const a of ['placeholder', 'title', 'data-placeholder']) if (n.hasAttribute(a)) n.setAttribute(a, tr(n.getAttribute(a)));
+  }
+  const nb = document.getElementById('note-body'); nb.setAttribute('data-placeholder', tr(nb.getAttribute('data-placeholder')));
+  for (const a of document.querySelectorAll('a[data-en-href]')) {
+    if (!a.dataset.idHref) a.dataset.idHref = a.getAttribute('href');
+    a.setAttribute('href', LANG === 'en' ? a.dataset.enHref : a.dataset.idHref);
+  }
+  document.getElementById('lang-btn').textContent = LANG === 'en' ? 'Bahasa Indonesia' : 'English';
+}
+const $ = id => document.getElementById(id);
+const IDLE_MS = 5 * 60 * 1000;
+const VAULT_TYPES = () => [{ description: L('File brankas'), accept: { 'application/octet-stream': ['.brankas'] } }];
+const KEY_TYPES = () => [{ description: L('File kunci'), accept: { 'application/octet-stream': ['.key'] } }];
+
+// ---------- File ----------
+function pickWithInput() {
+  return new Promise(resolve => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.style.display = 'none';
+    inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; inp.remove(); resolve(f ? { file: f, handle: null } : null); });
+    inp.addEventListener('cancel', () => { inp.remove(); resolve(null); });
+    document.body.appendChild(inp); inp.click();
+  });
+}
+async function pickVaultFile() {
+  if (typeof window.showOpenFilePicker === 'function') {
+    try { const [h] = await window.showOpenFilePicker({ multiple: false }); return { file: await h.getFile(), handle: h }; }
+    catch (e) { if (e.name === 'AbortError') return null; }
+  }
+  return pickWithInput();
+}
+async function writeHandle(h, bytes) { const w = await h.createWritable(); await w.write(bytes); await w.close(); }
+function downloadBytes(bytes, name) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+async function saveAs(bytes, name, types) {
+  if (typeof window.showSaveFilePicker === 'function') {
+    try { const h = await window.showSaveFilePicker({ suggestedName: name, types }); await writeHandle(h, bytes); return { handle: h, name: h.name }; }
+    catch (e) { if (e.name === 'AbortError') return null; }
+  }
+  downloadBytes(bytes, name);
+  return { handle: null, name, downloaded: true };
+}
+
+// ---------- Layar ----------
+function show(id) {
+  for (const s of ['screen-start', 'screen-open', 'screen-create']) $(s).hidden = s !== id;
+  $('screens').hidden = id === 'screen-vault';
+  $('screen-vault').hidden = id !== 'screen-vault';
+}
+function msg(el, text, kind) { el.textContent = text ? L(text) : ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+function hintLeaks(hint, pass) {
+  const h = hint.toLowerCase().replace(/\s+/g, ''), p = pass.toLowerCase().replace(/\s+/g, '');
+  return !!p && h.includes(p);
+}
+function showHint(hint) {
+  const el = $('vault-hint'); el.hidden = !hint; el.textContent = '';
+  if (!hint) return;
+  el.append(L('💡 Petunjuk:') + ' ' + hint.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' '));
+  const w = document.createElement('small'); w.style.display = 'block'; w.style.marginTop = '.3rem'; w.style.opacity = '.75';
+  w.textContent = L('Petunjuk bisa dibaca siapa pun yang memegang file ini. Abaikan petunjuk yang meminta Anda mengirim kata sandi atau file kunci ke siapa pun.');
+  el.append(w);
+}
+
+$('go-open').onclick = () => { $('start-msg').hidden = true; show('screen-open'); };
+$('go-create').onclick = () => { $('start-msg').hidden = true; show('screen-create'); $('new-pass').focus(); };
+document.querySelectorAll('.back').forEach(b => b.onclick = () => { resetOpen(); resetCreate(); show('screen-start'); });
+
+// ---------- Buka ----------
+let openVault = null, openKey = null;
+function resetOpen() { openVault = null; openKey = null; $('vault-name').textContent = ''; $('key-name').textContent = ''; $('open-pass').value = ''; showHint(''); msg($('open-msg')); }
+$('pick-vault').onclick = async () => {
+  const r = await pickVaultFile(); if (!r) return;
+  try {
+    const m = parseVault(new Uint8Array(await r.file.arrayBuffer()));
+    openVault = r; $('vault-name').textContent = '✓ ' + r.file.name; showHint(m.hint); msg($('open-msg'));
+  } catch (e) {
+    openVault = null; $('vault-name').textContent = ''; showHint('');
+    msg($('open-msg'), e instanceof UserError ? L(e.message) + ' ' + L('Pilih file yang namanya berakhiran .brankas.') : 'File tidak bisa dibaca.', 'err');
+  }
+};
+$('pick-key').onclick = async () => { const r = await pickWithInput(); if (!r) return; openKey = r.file; $('key-name').textContent = '✓ ' + r.file.name; };
+$('open-form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const m = $('open-msg'), pass = $('open-pass').value;
+  if (!openVault) return msg(m, 'Pilih file brankas dulu.', 'err');
+  if (!openKey) return msg(m, 'Pilih file kunci dulu.', 'err');
+  if (!pass) return msg(m, 'Ketik kata sandi.', 'err');
+  const btn = $('do-open'); btn.disabled = true; msg(m, 'Membuka…');
+  try {
+    const bytes = new Uint8Array(await openVault.file.arrayBuffer());
+    const kfHash = await hashKeyfile(new Uint8Array(await openKey.arrayBuffer()));
+    const r = await decryptVault(bytes, pass, kfHash);
+    await startSession({ key: r.key, salt: r.salt, iter: r.iter, kfHash, state: r.state, hint: r.hint, handle: openVault.handle, fileName: openVault.file.name });
+    resetOpen();
+  } catch (e) {
+    msg(m, e instanceof UserError ? L(e.message) : L('Gagal membuka:') + ' ' + e.message, 'err');
+  } finally { btn.disabled = false; }
+});
+
+// ---------- Buat baru ----------
+let newKey = null;
+function resetCreate() {
+  if (newKey) newKey.fill(0);
+  newKey = null; $('new-pass').value = ''; $('new-pass2').value = ''; $('new-hint').value = '';
+  $('key-saved').textContent = ''; $('make-key').textContent = L('Buat & simpan file kunci');
+  $('make-vault').disabled = true; msg($('create-msg'));
+}
+$('make-key').onclick = async () => {
+  if (!newKey) newKey = rand(64);
+  const r = await saveAs(newKey, L('kunci-brankas.key'), KEY_TYPES());
+  if (!r) return;
+  const prev = $('key-saved').textContent;
+  $('key-saved').textContent = (prev ? prev + ' · ' : '') + L('✓ Tersimpan:') + ' ' + r.name + (r.downloaded ? ' ' + L('(di folder Download, pindahkan ke HP atau flashdisk)') : '');
+  $('make-key').textContent = L('Simpan salinan cadangan');
+  $('make-vault').disabled = false;
+};
+$('make-vault').onclick = async () => {
+  const m = $('create-msg'), p1 = $('new-pass').value, p2 = $('new-pass2').value;
+  const weak = passwordProblem(p1); if (weak) return msg(m, weak, 'err');
+  if (p1 !== p2) return msg(m, 'Kedua kata sandi tidak sama.', 'err');
+  const hint = $('new-hint').value.trim();
+  if (hintLeaks(hint, p1)) return msg(m, 'Petunjuk tidak boleh berisi kata sandinya. Ganti petunjuknya.', 'err');
+  if (!newKey) return msg(m, 'Simpan file kunci dulu (langkah 2).', 'err');
+  const btn = $('make-vault'); btn.disabled = true; msg(m, 'Membuat brankas…');
+  try {
+    const salt = rand(16), kfHash = await hashKeyfile(newKey);
+    const key = await deriveKey(p1, kfHash, salt, ITER);
+    const state = { created: Date.now(), notes: [Object.assign(blankNote(), { title: L('Catatan pertama') })] };
+    const r = await saveAs(await encryptVault(state, key, salt, ITER, hint), L('catatan-rahasia.brankas'), VAULT_TYPES());
+    if (!r) { msg(m); return; }
+    await startSession({ key, salt, iter: ITER, kfHash, state, hint, handle: r.handle, fileName: r.name });
+    if (r.downloaded) setStatus('info', L('Brankas tersimpan di folder Download. Pindahkan ke Google Drive.'));
+    resetCreate();
+  } catch (e) { msg(m, L('Gagal membuat brankas:') + ' ' + e.message, 'err'); }
+  finally { btn.disabled = !newKey; }
+};
+
+// ---------- Brankas terbuka ----------
+let S = null, saveTimer = null, idleTimer = null, saving = false, pendingSave = false, locking = false, lastActive = Date.now();
+async function waitSave() { while (saving) await new Promise(r => setTimeout(r, 50)); }
+const CHECK = enc.encode('cek-kata-sandi');
+
+function newId() { return (crypto.randomUUID ? crypto.randomUUID() : b64(rand(12))); }
+function normalizeState(st) {
+  const notes = Array.isArray(st && st.notes) ? st.notes : [];
+  return { created: (st && st.created) || Date.now(), notes: notes.map(n => ({ id: String(n.id || newId()), title: String(n.title || ''), body: String(n.body || ''), fmt: n.fmt === 'html' ? 'html' : 'text', updated: Number(n.updated) || Date.now() })) };
+}
+function blankNote() { return { id: newId(), title: '', body: '', fmt: 'html', updated: Date.now() }; }
+
+// ---------- Pembersih isi catatan (hanya izinkan format aman) ----------
+const ALLOWED = new Set(['P','DIV','BR','B','STRONG','I','EM','U','S','STRIKE','H1','H2','H3','H4','UL','OL','LI','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','IMG','SPAN','BLOCKQUOTE','HR','PRE','CODE','SUB','SUP']);
+const DROP = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','LINK','META','SVG','MATH','TEMPLATE','NOSCRIPT','FORM','INPUT','BUTTON','SELECT','TEXTAREA','VIDEO','AUDIO','CANVAS','BASE','FRAME','FRAMESET','TITLE','HEAD']);
+const IMG_SRC = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=\s]+$/;
+function cleanNode(node) {
+  for (const ch of [...node.childNodes]) {
+    if (ch.nodeType === 3) continue;
+    if (ch.nodeType !== 1) { ch.remove(); continue; }
+    const tag = ch.tagName.toUpperCase();
+    if (DROP.has(tag)) { ch.remove(); continue; }
+    if (!ALLOWED.has(tag)) { cleanNode(ch); ch.replaceWith(...ch.childNodes); continue; }
+    for (const a of [...ch.attributes]) {
+      const n = a.name.toLowerCase();
+      const keep = (tag === 'IMG' && n === 'src' && IMG_SRC.test(a.value)) ||
+                   ((tag === 'TD' || tag === 'TH') && (n === 'colspan' || n === 'rowspan') && /^\d{1,2}$/.test(a.value));
+      if (!keep) ch.removeAttribute(a.name);
+    }
+    if (tag === 'IMG' && !ch.hasAttribute('src')) { ch.remove(); continue; }
+    cleanNode(ch);
+  }
+}
+function sanitizeHTML(html) {
+  const doc = new DOMParser().parseFromString('<!DOCTYPE html><html><body>' + html + '</body></html>', 'text/html');
+  cleanNode(doc.body);
+  return doc.body.innerHTML;
+}
+function textToHtml(t) {
+  return t.split('\n').map(l => l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')).join('<br>');
+}
+
+// ---------- Gambar ----------
+function readAsDataURL(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(file); }); }
+async function imageToDataURL(file) {
+  if (!/^image\/(png|jpeg|gif|webp)$/.test(file.type)) throw new UserError(L('Format gambar "{0}" belum didukung. Pakai JPG atau PNG.', file.name));
+  if ((file.type === 'image/png' && file.size <= 400 * 1024) || (file.type === 'image/gif' && file.size <= 1024 * 1024)) return readAsDataURL(file);
+  const bmp = await createImageBitmap(file);
+  const MAX = 1600, s = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+  if (bmp.close) bmp.close();
+  return c.toDataURL('image/jpeg', 0.82);
+}
+async function makeCheck(key) { const iv = rand(12); return { iv, ct: await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, CHECK) }; }
+
+async function startSession(o) {
+  S = Object.assign(o, { state: normalizeState(o.state), hint: o.hint || '', dirty: false, rev: 0, currentId: null, raw: new Set() });
+  S.check = await makeCheck(S.key);
+  if (!S.state.notes.length) S.state.notes.push(blankNote());
+  S.currentId = S.state.notes[0].id;
+  $('vault-file').textContent = S.fileName;
+  show('screen-vault');
+  renderList(); renderEditor();
+  setStatus('saved');
+  resetIdle();
+}
+function cur() { return S && S.state.notes.find(n => n.id === S.currentId); }
+function renderList() {
+  const ul = $('note-list'); ul.textContent = '';
+  for (const n of S.state.notes) {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.textContent = n.title || L('(tanpa judul)'); b.dataset.id = n.id;
+    if (n.id === S.currentId) b.className = 'active';
+    b.onclick = () => { S.currentId = n.id; renderList(); renderEditor(); };
+    li.appendChild(b); ul.appendChild(li);
+  }
+}
+function renderEditor() {
+  const n = cur();
+  $('note-title').value = n ? n.title : '';
+  $('note-body').innerHTML = n ? (n.fmt === 'html' ? sanitizeHTML(n.body) : textToHtml(n.body)) : '';
+  lastRange = null; updateTableTools();
+}
+function setStatus(kind, extra) {
+  const el = $('status');
+  const t = {
+    saved: '✓ Tersimpan',
+    dirty: S && S.handle ? 'Menyimpan…' : 'Belum disimpan, klik Simpan',
+    needclick: 'Klik "Simpan" sekali untuk mengizinkan penyimpanan otomatis',
+    downloaded: 'Tersimpan ke folder Download. Pindahkan ke Google Drive, gantikan file lama.',
+    info: extra || '',
+    err: L('Gagal menyimpan:') + ' ' + (extra || '')
+  }[kind];
+  el.textContent = kind === 'err' ? t : L(t); el.className = 'status ' + (kind === 'needclick' || kind === 'downloaded' ? 'info' : kind);
+}
+function markDirty() {
+  S.dirty = true; S.rev++;
+  setStatus('dirty');
+  if (S.handle) { clearTimeout(saveTimer); saveTimer = setTimeout(() => save(false), 1500); }
+}
+async function save(byUser) {
+  if (!S) return false;
+  if (saving) { pendingSave = true; return false; }
+  saving = true; const rev = S.rev, sess = S;
+  try {
+    for (const n of sess.state.notes) if (sess.raw.has(n.id) && n.fmt === 'html') n.body = sanitizeHTML(n.body);
+    sess.raw.clear();
+    const bytes = await encryptVault(sess.state, sess.key, sess.salt, sess.iter, sess.hint);
+    if (sess.handle) {
+      try { await writeHandle(sess.handle, bytes); }
+      catch (e) {
+        if (!byUser && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) { if (S === sess) setStatus('needclick'); return false; }
+        throw e;
+      }
+    } else if (byUser) {
+      const r = await saveAs(bytes, sess.fileName || L('catatan-rahasia.brankas'), VAULT_TYPES());
+      if (!r) return false;
+      sess.handle = r.handle;
+      if (r.downloaded) { if (sess.rev === rev) sess.dirty = false; if (S === sess) setStatus('downloaded'); return true; }
+    } else return false;
+    if (sess.rev === rev) sess.dirty = false;
+    if (S === sess) setStatus(sess.dirty ? 'dirty' : 'saved');
+    return true;
+  } catch (e) {
+    if (S === sess) setStatus('err', e.message);
+    return false;
+  } finally {
+    saving = false;
+    if (pendingSave) { pendingSave = false; if (S && S.dirty && S.handle) save(false); }
+  }
+}
+
+$('note-title').addEventListener('input', e => {
+  const n = cur(); if (!n) return;
+  n.title = e.target.value; n.updated = Date.now();
+  const b = $('note-list').querySelector('button.active'); if (b) b.textContent = n.title || L('(tanpa judul)');
+  markDirty();
+});
+// ---------- Editor isi (teks, gambar, tabel) ----------
+const body = $('note-body');
+let lastRange = null;
+try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
+function onBodyChange() { const n = cur(); if (!n) return; n.body = body.innerHTML; n.fmt = 'html'; n.updated = Date.now(); S.raw.add(n.id); markDirty(); }
+body.addEventListener('input', onBodyChange);
+document.addEventListener('selectionchange', () => {
+  const s = getSelection();
+  if (s.rangeCount && body.contains(s.anchorNode)) lastRange = s.getRangeAt(0).cloneRange();
+  updateTableTools();
+});
+function restoreSel() {
+  body.focus();
+  const s = getSelection();
+  if (lastRange && body.contains(lastRange.startContainer)) { s.removeAllRanges(); s.addRange(lastRange); }
+  else { const r = document.createRange(); r.selectNodeContents(body); r.collapse(false); s.removeAllRanges(); s.addRange(r); }
+}
+// Tombol format: jangan sampai kursor keluar dari catatan saat diklik.
+$('toolbar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+$('toolbar').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !S) return;
+  if (b.dataset.cmd) { restoreSel(); document.execCommand(b.dataset.cmd, false, null); }
+  else if (b.dataset.block) { restoreSel(); document.execCommand('formatBlock', false, b.dataset.block); }
+  else if (b.dataset.t) tableOp(b.dataset.t);
+});
+$('tb-table').onclick = () => {
+  const cell = t => '<' + t + '><br></' + t + '>';
+  const row = t => '<tr>' + cell(t) + cell(t) + cell(t) + '</tr>';
+  restoreSel();
+  document.execCommand('insertHTML', false, '<table data-baru="1"><tbody>' + row('th') + row('td') + row('td') + '</tbody></table><p><br></p>');
+  const t = body.querySelector('table[data-baru]');
+  if (t) { t.removeAttribute('data-baru'); focusCell(t.querySelector('th,td')); onBodyChange(); updateTableTools(); }
+};
+$('tb-image').onclick = () => {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; inp.style.display = 'none';
+  inp.addEventListener('change', () => { const f = [...(inp.files || [])]; inp.remove(); if (f.length) insertImages(f); });
+  document.body.appendChild(inp); inp.click();
+};
+async function insertImages(files) {
+  if (!S) return;
+  $('img-busy').hidden = false;
+  try {
+    for (const f of files) {
+      let url;
+      try { url = await imageToDataURL(f); }
+      catch (e) { alert(e instanceof UserError ? L(e.message) : L('Gambar "{0}" gagal dibaca.', f.name)); continue; }
+      if (!S) return;
+      restoreSel();
+      document.execCommand('insertImage', false, url);
+      const s = getSelection(); if (s.rangeCount) lastRange = s.getRangeAt(0).cloneRange();
+    }
+  } finally { $('img-busy').hidden = true; }
+}
+body.addEventListener('paste', e => {
+  const dt = e.clipboardData; if (!dt) return;
+  const imgs = [...dt.files].filter(f => f.type.startsWith('image/'));
+  e.preventDefault();
+  if (imgs.length) { insertImages(imgs); return; }
+  const html = dt.getData('text/html');
+  if (html) document.execCommand('insertHTML', false, sanitizeHTML(html));
+  else document.execCommand('insertText', false, dt.getData('text/plain'));
+});
+// Seret file: gambar masuk ke catatan; file lain tidak boleh membuat halaman berpindah.
+document.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+document.addEventListener('drop', e => {
+  const dt = e.dataTransfer; if (!dt) return;
+  const inBody = S && body.contains(e.target);
+  if (!dt.files.length && !inBody) return;          // teks biasa ke kolom judul: biarkan
+  e.preventDefault();                                // isi seretan tidak pernah masuk tanpa dibersihkan
+  if (!inBody) return;
+  const r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+  if (r && body.contains(r.startContainer)) lastRange = r;
+  const imgs = [...dt.files].filter(f => f.type.startsWith('image/'));
+  if (imgs.length) { insertImages(imgs); return; }
+  if (dt.files.length) return;
+  restoreSel();
+  const html = dt.getData('text/html');
+  if (html) document.execCommand('insertHTML', false, sanitizeHTML(html));
+  else document.execCommand('insertText', false, dt.getData('text/plain'));
+});
+body.addEventListener('beforeinput', e => { if (e.inputType === 'insertFromDrop' || e.inputType === 'insertFromPaste') e.preventDefault(); });
+// Klik gambar = pilih gambar (lalu tombol Delete untuk menghapus).
+body.addEventListener('click', e => {
+  if (e.target.tagName !== 'IMG') return;
+  const r = document.createRange(); r.selectNode(e.target);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+});
+// Tabel
+function cellAtCaret() {
+  const s = getSelection(); if (!s.rangeCount) return null;
+  let n = s.anchorNode; if (!n || !body.contains(n)) return null;
+  if (n.nodeType === 3) n = n.parentNode;
+  return n.closest ? n.closest('td,th') : null;
+}
+function updateTableTools() { $('table-tools').hidden = !cellAtCaret(); }
+function focusCell(c) {
+  if (!c) return;
+  const r = document.createRange(); r.selectNodeContents(c); r.collapse(true);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+}
+function tableOp(op) {
+  const cell = cellAtCaret(); if (!cell) return;
+  const row = cell.parentElement, table = cell.closest('table'), idx = [...row.children].indexOf(cell);
+  const rows = [...table.rows];
+  const newCell = t => { const c = document.createElement(t); c.appendChild(document.createElement('br')); return c; };
+  if (op === 'row-add') {
+    const r = document.createElement('tr');
+    for (let i = 0; i < row.children.length; i++) r.appendChild(newCell('td'));
+    row.after(r); focusCell(r.children[idx]);
+  } else if (op === 'col-add') {
+    for (const r of rows) {
+      const ref = r.children[Math.min(idx, r.children.length - 1)];
+      const c = newCell(ref && ref.tagName === 'TH' ? 'th' : 'td');
+      if (ref) ref.after(c); else r.appendChild(c);
+    }
+    focusCell(row.children[idx + 1]);
+  } else if (op === 'row-del') {
+    if (rows.length <= 1) table.remove();
+    else { const next = row.nextElementSibling || row.previousElementSibling; row.remove(); if (next) focusCell(next.children[Math.min(idx, next.children.length - 1)]); }
+  } else if (op === 'col-del') {
+    if (row.children.length <= 1) table.remove();
+    else { for (const r of rows) { const c = r.children[idx]; if (c) c.remove(); } focusCell(row.children[Math.min(idx, row.children.length - 1)]); }
+  } else if (op === 'table-del') {
+    if (!confirm(L('Hapus seluruh tabel ini?'))) return;
+    table.remove();
+  }
+  body.focus(); onBodyChange(); updateTableTools();
+}
+
+$('btn-add').onclick = () => {
+  const n = blankNote();
+  S.state.notes.unshift(n); S.currentId = n.id; renderList(); renderEditor(); markDirty(); $('note-title').focus();
+};
+$('btn-del').onclick = () => {
+  const n = cur(); if (!n) return;
+  if (!confirm(L('Hapus catatan "{0}"?', n.title || L('(tanpa judul)')))) return;
+  const i = S.state.notes.indexOf(n); S.state.notes.splice(i, 1);
+  if (!S.state.notes.length) S.state.notes.push(blankNote());
+  S.currentId = S.state.notes[Math.min(i, S.state.notes.length - 1)].id;
+  renderList(); renderEditor(); markDirty();
+};
+$('btn-save').onclick = () => save(true);
+$('btn-lock').onclick = () => lock('manual');
+document.addEventListener('keydown', e => { if (S && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(true); } });
+
+// Kata sandi & petunjuk
+$('btn-pass').onclick = () => { $('cp-old').value = $('cp-new').value = $('cp-new2').value = ''; $('cp-hint').value = S.hint || ''; msg($('cp-msg')); $('dlg-pass').showModal(); };
+$('cp-cancel').onclick = () => $('dlg-pass').close();
+$('pass-form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const m = $('cp-msg'), oldP = $('cp-old').value, p1 = $('cp-new').value, p2 = $('cp-new2').value, hint = $('cp-hint').value.trim();
+  if (!oldP) return msg(m, 'Ketik kata sandi sekarang dulu.', 'err');
+  const changePass = !!(p1 || p2);
+  const weak = changePass ? passwordProblem(p1) : ''; if (weak) return msg(m, weak, 'err');
+  if (changePass && p1 !== p2) return msg(m, 'Kedua kata sandi baru tidak sama.', 'err');
+  if (hintLeaks(hint, changePass ? p1 : oldP)) return msg(m, 'Petunjuk tidak boleh berisi kata sandinya. Ganti petunjuknya.', 'err');
+  msg(m, 'Memeriksa…');
+  try {
+    const sess = S;
+    const oldKey = await deriveKey(oldP, sess.kfHash, sess.salt, sess.iter);
+    try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: sess.check.iv }, oldKey, sess.check.ct); }
+    catch (e) { return msg(m, 'Kata sandi sekarang salah.', 'err'); }
+    clearTimeout(saveTimer); await waitSave();
+    if (S !== sess) return;
+    const old = { salt: sess.salt, key: sess.key, iter: sess.iter, check: sess.check, hint: sess.hint };
+    if (changePass) {
+      const salt = rand(16), key = await deriveKey(p1, sess.kfHash, salt, ITER);
+      Object.assign(sess, { salt, key, iter: ITER, check: await makeCheck(key) });
+    }
+    sess.hint = hint;
+    markDirty(); clearTimeout(saveTimer);
+    const ok = await save(true);
+    if (!ok) {                                       // gagal simpan: kembalikan ke kata sandi lama
+      Object.assign(sess, old);
+      return msg(m, 'Belum tersimpan, jadi kata sandi dan petunjuk tidak diganti. Coba lagi.', 'err');
+    }
+    $('cp-old').value = $('cp-new').value = $('cp-new2').value = '';
+    $('dlg-pass').close();
+    setStatus('info', L(changePass ? '✓ Kata sandi diganti dan brankas tersimpan.' : '✓ Petunjuk disimpan.'));
+  } catch (e) { msg(m, L('Gagal:') + ' ' + e.message, 'err'); }
+});
+
+// Kunci (manual / otomatis)
+async function lock(reason) {
+  if (!S || locking) return;
+  locking = true;
+  clearTimeout(saveTimer); clearTimeout(idleTimer);
+  await waitSave();
+  let extra = '';
+  if (S.dirty) {
+    const ok = S.handle ? await save(reason === 'manual') : false;
+    if (!ok && S.dirty) {
+      try {
+        downloadBytes(await encryptVault(S.state, S.key, S.salt, S.iter, S.hint), L('catatan-rahasia-BELUM-TERSIMPAN.brankas'));
+        extra = ' ' + L('Ada perubahan yang belum tersimpan; salinannya (tetap terkunci) ada di folder Download dengan nama "{0}".', L('catatan-rahasia-BELUM-TERSIMPAN.brankas'));
+      } catch (e) { extra = ' ' + L('Perubahan terakhir gagal disimpan.'); }
+    }
+  }
+  if ($('dlg-pass').open) $('dlg-pass').close();
+  S.state = null; S.key = null; S.kfHash = null; S.check = null; S = null;
+  $('note-title').value = ''; $('note-body').innerHTML = ''; $('note-list').textContent = ''; lastRange = null; $('vault-file').textContent = '';
+  for (const id of ['cp-old', 'cp-new', 'cp-new2', 'cp-hint']) $(id).value = '';
+  resetOpen(); resetCreate(); locking = false;
+  show('screen-start');
+  const sm = $('start-msg');
+  sm.textContent = L(reason === 'idle' ? 'Brankas dikunci otomatis karena 5 menit tidak dipakai.' : 'Brankas sudah dikunci.') + extra;
+  sm.hidden = false;
+}
+function resetIdle() { lastActive = Date.now(); clearTimeout(idleTimer); if (S) idleTimer = setTimeout(checkIdle, IDLE_MS); }
+function checkIdle() {
+  if (Date.now() - lastActive < IDLE_MS) return;
+  if (S) { lock('idle'); return; }
+  if ($('open-pass').value || $('new-pass').value || $('new-pass2').value) { resetOpen(); resetCreate(); show('screen-start'); }
+}
+setInterval(checkIdle, 15000);
+document.addEventListener('visibilitychange', checkIdle);
+window.addEventListener('focus', checkIdle);
+for (const ev of ['mousemove', 'keydown', 'mousedown', 'touchstart', 'wheel']) document.addEventListener(ev, resetIdle, { passive: true });
+window.addEventListener('beforeunload', e => { if (S && S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+$('lang-btn').onclick = () => { LANG = LANG === 'en' ? 'id' : 'en'; applyLang(); };
+$('go-about').onclick = () => $('dlg-about').showModal();
+$('about-close').onclick = () => $('dlg-about').close();
+applyLang();
+})();
+</script>
+</body>
+</html>

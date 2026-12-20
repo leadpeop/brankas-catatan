@@ -8,7 +8,7 @@ Include the app version, the browser you used, and the steps to reproduce. You w
 
 ## Supported versions
 
-Only the latest version (currently 1.2) receives fixes. Vaults created by 1.0, 1.1 and 1.2 use the same format and open in all of them.
+Only the latest version (currently 1.3) receives fixes. Vaults created by 1.0 to 1.3 use the same format and open in all of them.
 
 ## Verifying your copy
 
